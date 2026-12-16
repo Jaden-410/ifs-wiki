@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice Fishing Simulator Wiki</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6fafd,#0a1722);--card:light-dark(#ffffff,#10212f);--ink:light-dark(#0f2a3d,#e4f1fa);--mute:light-dark(#557287,#93b0c4);--line:light-dark(#d9e8f2,#1e3547);--ice:light-dark(#e3f1fa,#13293a);--deep:light-dark(#0f5f93,#7cc4ee);--acc:light-dark(#d93a58,#ff7d93);--frost:light-dark(#bfe0f3,#24465e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;font-weight:600}
+a{color:var(--deep);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;background:var(--ice);padding:2px 6px;border-radius:6px;font-size:.92em}html{scroll-padding-top:84px}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fredoka;font-weight:600;font-size:19px;color:var(--ink)}
+.brand img{height:40px}.brand:hover{text-decoration:none}
+.menu-btn{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.search{position:relative;flex:1;max-width:460px;margin-inline-start:auto}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:999px;background:var(--ice);padding:0 18px 0 42px;font-size:16px}
+.search svg{position:absolute;left:14px;top:13px;opacity:.6}
+.results{position:absolute;top:50px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #0f2a3d26;padding:6px;display:none;max-height:60vh;overflow:auto}
+.results.on{display:block}
+.results a{display:block;padding:10px 12px;border-radius:10px;color:var(--ink)}
+.results a:hover,.results a.sel{background:var(--ice);text-decoration:none}
+.results small{display:block;color:var(--mute)}
+.rand{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;white-space:nowrap}
+@media(max-width:900px){.menu-btn{display:grid;place-items:center}.brand span{display:none}.rand{display:none}}
+</style>
+<header class="top">
+  <div class="top-in">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="brand" href="#home"><img src="logo.webp" alt="Ice Fishing logo"><span>Ice Fishing Simulator Wiki</span></a>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search fish, areas, codes…" autocomplete="off" aria-label="Search the wiki">
+      <div class="results" id="res" role="listbox"></div>
+    </div>
+    <button class="rand" id="rand">Random page</button>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1320px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px}
+.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-bottom:20px}
+.side h3{font-size:13px;color:var(--mute);font-family:Nunito;font-weight:800;margin:18px 10px 6px}
+.side a{display:block;padding:7px 10px;border-radius:10px;color:var(--ink);font-weight:600;font-size:15px}
+.side a:hover{background:var(--ice);text-decoration:none}
+.side a.on{background:var(--deep);color:var(--card)}
+.shade{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:280px;max-height:none;background:var(--card);z-index:40;padding:16px;transform:translateX(-105%);transition:transform .25s;border-right:1px solid var(--line)}.side.open{transform:none}.shade.open{display:block;position:fixed;inset:0;background:#0a172266;z-index:30}}
+</style>
+<div class="wrap">
+<nav class="side" id="side" aria-label="Wiki pages"></nav>
+<div class="shade" id="shade"></div>
+
+<style>
+main{min-width:0}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:10px}
+.ph{font-size:13px;color:var(--mute);background:var(--ice);border-radius:10px;padding:6px 12px;display:inline-block;margin-bottom:16px}
+article h1{font-size:clamp(32px,5vw,46px);margin-bottom:8px}
+article .lede{font-size:18px;color:var(--mute);max-width:68ch;margin:0 0 22px}
+article h2{font-size:26px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--frost)}
+article h3{font-size:19px;margin:22px 0 8px}
+article p,article li{max-width:70ch}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.body.full{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){.body{grid-template-columns:minmax(0,1fr)}.ibox{order:-1;max-width:420px}}
+.ibox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ibox .pic{background:linear-gradient(180deg,var(--ice),var(--card));display:grid;place-items:center;padding:16px;min-height:150px}
+.ibox h3{margin:0;padding:12px 16px;background:var(--deep);color:var(--card);font-size:18px;text-align:center}
+.ibox dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr)}
+.ibox dt,.ibox dd{margin:0;padding:9px 16px;border-top:1px solid var(--line);font-size:15px}
+.ibox dt{font-weight:800;color:var(--mute)}
+.toc{background:var(--ice);border-radius:14px;padding:12px 18px;margin:0 0 10px;display:inline-block}
+.toc b{font-family:Fredoka;font-weight:600}
+.toc ol{margin:6px 0 0;padding-inline-start:20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th{background:var(--ice);text-align:start;font-weight:800;padding:10px 12px}
+td{padding:10px 12px;border-top:1px solid var(--line)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);display:block;transition:transform .15s,box-shadow .15s}
+.card:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 10px 26px #0f5f9322}
+.card b{font-family:Fredoka;font-weight:600;font-size:18px;display:block;margin:8px 0 2px}
+.card small{color:var(--mute)}
+.note{border-left:4px solid var(--deep);background:var(--ice);padding:12px 16px;border-radius:0 12px 12px 0;margin:16px 0;max-width:70ch}
+.note.warn{border-color:var(--acc)}
+.foot-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.foot-nav a{padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.meta{font-size:13px;color:var(--mute);margin-top:22px}
+.copy{border:0;background:var(--deep);color:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer;min-height:36px}
+</style>
+
+<style>
+.hero{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#dff0fb 0%,#f8fcff 60%,#ffffff 100%);border:1px solid var(--line);padding:30px 24px 26px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;color:#0f2a3d}
+:root[data-theme=dark] .hero{background:linear-gradient(170deg,#163650,#0e2232);color:#e4f1fa}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(170deg,#163650,#0e2232);color:#e4f1fa}}
+.hero img{width:100%;max-width:520px;justify-self:center;position:relative;z-index:1;filter:drop-shadow(0 14px 22px #0f5f9333)}
+.hero h1{font-size:clamp(32px,4.6vw,50px);margin-bottom:12px;position:relative;z-index:1}
+.hero p{font-size:17px;margin:0 0 18px;max-width:46ch;position:relative;z-index:1;opacity:.85}
+.hero .btns{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:800;background:var(--acc);color:#fff}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ground{position:absolute;left:0;right:0;bottom:0;height:22px;background:radial-gradient(ellipse at 20% 100%,#fff 60%,transparent 61%),radial-gradient(ellipse at 70% 100%,#fff 55%,transparent 56%);opacity:.9}
+:root[data-theme=dark] .ground{opacity:.08}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);text-align:start}.hero img{max-width:340px;order:-1}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{font-family:Fredoka;font-size:32px;font-weight:600;color:var(--deep);display:block;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{border:0;margin:0 0 10px;padding:0;font-size:22px}
+.panel ul{margin:0;padding-inline-start:18px}
+.panel li{margin:4px 0}
+
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.fcard{display:block;border-radius:16px;overflow:hidden;color:var(--ink);background:var(--card);border:1px solid var(--line);transition:transform .15s}
+.fcard:hover{text-decoration:none;transform:translateY(-2px)}
+.fcard img{display:block;width:100%;height:auto}
+.fcard span{display:block;padding:7px 10px 9px;font-weight:800;font-size:14px;line-height:1.2;border-top:4px solid var(--tc)}
+.fcard small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+</style>
+<main id="main" tabindex="-1"><p style="color:var(--mute)">Loading the wiki…</p></main>
+</div>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--card)}
+footer div{max-width:1320px;margin:auto;padding:22px 16px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div><span>Ice Fishing Simulator Wiki · A fan-made community wiki. Not affiliated with Roblox or WildGuest Games.</span><span>Game info adapted from the community <a href="https://ice-fishing-simulator.fandom.com/wiki/Ice_Fishing_Simulator_%F0%9F%90%9F_Wiki" target="_blank" rel="noopener">Fandom wiki</a> (CC BY-SA).</span></div></footer>
+
+<script>
+/* ===== Live stats setup =====
+   Paste your Cloudflare Worker address between the quotes (see README.md).
+   Leave it empty to show the saved numbers only. */
+const STATS_API='ifs-stats.jadenfortindiscord.workers.dev';
+{
+const T={Grey:['#8a99a8','Common'],Green:['#3aa76d','Uncommon'],Blue:['#2f80d1','Rare'],Purple:['#8a52d6','Epic'],Orange:['#e8821e','Legendary'],Red:['#d93a58','Exotic'],Gold:['#d9a514','Mythic']};
+const tag=t=>`<span class="tag" style="background:${T[t][0]}">${T[t][1]}</span>`;const RN=t=>T[t][1];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fishSvg=(c,s=120)=>`<svg width="${s}" height="${s*.6}" viewBox="0 0 100 60" aria-hidden="true"><path d="M10 30 C25 8 60 6 78 24 L94 12 L90 30 L94 48 L78 36 C60 54 25 52 10 30Z" fill="${c}"/><path d="M40 14 L52 4 L58 16Z M44 46 L52 56 L56 44Z" fill="${c}" opacity=".75"/><circle cx="24" cy="26" r="3.2" fill="#fff"/><circle cx="24" cy="26" r="1.6" fill="#0f2a3d"/><path d="M34 20 C38 28 38 34 34 40" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/></svg>`;
+const ICON={
+ place:c=>`<path d="M10 80 L45 30 L65 55 L80 38 L110 80Z" fill="${c}"/><path d="M45 30 L38 40 L52 40Z M80 38 L74 46 L86 46Z" fill="#fff"/><ellipse cx="60" cy="84" rx="40" ry="6" fill="#bfe0f3"/>`,
+ shack:c=>`<path d="M20 50 L60 18 L100 50Z" fill="${c}"/><rect x="28" y="50" width="64" height="40" rx="4" fill="${c}" opacity=".8"/><rect x="52" y="62" width="16" height="28" fill="#fff" opacity=".8"/>`,
+ gem:c=>`<path d="M60 10 L92 38 L60 88 L28 38Z" fill="${c}"/><path d="M28 38 H92 M60 10 L48 38 L60 88 L72 38Z" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
+ key:c=>`<circle cx="38" cy="48" r="18" fill="none" stroke="${c}" stroke-width="9"/><path d="M56 48 H100 M86 48 V64 M96 48 V60" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
+ chest:c=>`<rect x="22" y="40" width="76" height="44" rx="6" fill="${c}"/><path d="M22 46 Q60 6 98 46Z" fill="${c}" opacity=".8"/><rect x="54" y="48" width="12" height="16" rx="3" fill="#1d2a36"/>`,
+ rod:c=>`<path d="M20 86 L108 12" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="72" r="10" fill="${c}" stroke="#1d2a36" stroke-width="3"/><path d="M108 12 C112 40 112 60 110 86" stroke="#557287" fill="none"/>`,
+ rank:c=>`<path d="M40 14 H80 V40 A20 20 0 0 1 40 40Z" fill="${c}"/><rect x="54" y="58" width="12" height="16" fill="${c}"/><rect x="40" y="74" width="40" height="10" rx="3" fill="${c}"/>`,
+ coin:c=>`<circle cx="60" cy="48" r="32" fill="${c}"/><circle cx="60" cy="48" r="22" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`,
+ npc:c=>`<circle cx="60" cy="32" r="18" fill="${c}"/><rect x="34" y="54" width="52" height="36" rx="14" fill="${c}" opacity=".8"/><rect x="40" y="12" width="40" height="10" rx="5" fill="#1d2a36"/>`
+};
+const ic=(k,c,w=120)=>`<svg width="${w}" height="${w*.8}" viewBox="0 0 120 96" aria-hidden="true">${ICON[k](c)}</svg>`;
+
+/* ---------- Source data (from the Fandom wiki) ---------- */
+const DEX={"Grey": "Bluegill,Golden Shiner,Tulibee,Logperch,Rock Bass,Archerfish,Blowfish,Horse Mackerel,Butterflyfish,Yellow Bullhead,Longear Sunfish,Green Sunfish", "Green": "Mooneye,Perch,Pumpkinseed,Redfin Pickerel,Roach,Smallmouth Bass,Walleye,Lake Herring,Whitefish,Black Crappie,Kelp Greenling,Flying Fish,Bluefish,Atlantic Cod,Red Snapper,Caranx,Croaker,Redeye Bass,Freshwater Drum", "Blue": "Chain Pickerel,Cobia,Snakehead,Atlantic Bonito,American Shad,Largemouth Bass,Brook Trout,Striped Bass,Blue Tilapia,Clown Triggerfish,Barracuda,Arctic Grayling", "Purple": "Arctic Char,Burbot,Giant Grouper,Brown Trout,Carp,Bowfin,Amur,Napoleon Fish,Lake Trout,Sockeye Salmon,Rainbow Trout,Halibut,Amberjack", "Orange": "King Salmon,Asian Arowana,Taimen,Blobfish,Blackspotted Rubberlip,Wahoo,Flounder,Channel Catfish,Northern Pike,American Eel", "Red": "Tiger Muskie,Alligator Gar,Sturgeon,Wels Catfish,Flathead Catfish,Greenland Shark,Silver King,Bluefin Tuna,Bull Shark,Arapaima,Blue Shark,Chinook Salmon", "Gold": "Antenna Junebug,Dreadfin Ravager,Undiscovered Mythic Fish 1,Mirejaw,Chromeshard,Redeyed Gnasher,Pulse Billdart,Undiscovered Mythic Fish 2,Aurora Bass,Voidfang Terror,Opaline Shimmer"};
+const FISH=[];let num=1;for(const t in DEX)for(const n of DEX[t].split(','))FISH.push({n,t,i:num,img:`fish/${String(num++).padStart(2,'0')}.webp`,u:n.startsWith('Undiscovered')});
+const FNOTE={'Logperch':'A common catch that usually sells for only a few hundred coins.','Greenland Shark':'A very large Exotic shark that sells well.','Bluegill':'Fish #1 in the Fishdex and one of the first fish most players catch.','Undiscovered Mythic Fish 1':'One of two Mythic fish that still show as a black silhouette in the Fishdex this wiki was built from. Its name and picture are hidden until you catch it.','Undiscovered Mythic Fish 2':'One of two Mythic fish that still show as a black silhouette in the Fishdex this wiki was built from. Its name and picture are hidden until you catch it.'};
+const pic=(f,w)=>`<img src="${f.img}" alt="${f.u?'Silhouette of an undiscovered fish':f.n}" width="${w}" style="display:block;width:${w}px;max-width:100%;height:auto;border-radius:14px">`;
+const RANKS=[['Ice Rookie',0],['Frosty Fisher',10],['Chill Angler',40],['Coldwater Novice',100],['Snowy Rodman',200],['Ice Reeler',400],['Freeze Master',600],['Sub-zero Caster',900],['Glacial Guide',1300],['Permafrost Pro',1800],['Frozen Fishlord',2400],['Snowdrift Skipper',3000],['Iceflow Expert',3800],['Winter Warlord',4600],['Frigid Overlord',5600],['Arctic Admiral',6700],['Polar Captain',8000],['Tundra Titan',9500],['Glacier Guru',11000],['Sleet Sovereign',13000],['Frostbite King',15000],['Icicle Emperor',17000],['Hailstorm Hero',20000],['Master Of The Frozen Lake',23000]];
+const CODES=[['CHRISTMAS2026','500 Gems',1,'Official game page, Dec 2026'],['THANKS','500 Gems',1,'Fandom, Aug 2025'],['FISH','500 Gems',1,'Fandom, Aug 2025'],['WildGuestGames','5,000 Coins',1,'Fandom, Aug 2025'],['ICE','5,000 Coins',1,'Fandom, Aug 2025'],['ACCESS','500 Gems',0,'Fandom, Aug 2025'],['SNOW','Gems',0,'Fandom, Aug 2025']];
+const BADGES=[['You played Ice Fishing Simulator!','Join the game',23075228,'Sep 2023'],['Catch your first fish!','Land any fish',8529610,'Jan 2026'],['Catch 100 Fish','Catch 100 fish in total',2792027,'Sep 2023'],['Catch your first variant!','Catch an Albino, Gold or Void fish',2440132,'Jan 2026'],['Gather 100 Wood','Chop 100 wood with the Axe',447416,'Sep 2023'],['Complete the FishDex','Catch every fish in the Fishdex',293786,'Aug 2023'],['Complete the Cave Obby','Reach the chest at the end',2466276,'Sep 2023'],['Complete Lookout Trail','Reach the lookout tower',2911360,'Sep 2023'],['You caught the Golden Key!','Catch the Golden Key while fishing',2034778,'Jun 2024'],['Catch a 100 Inch Fish','Land a fish 100 inches or longer',9264,'Nov 2026'],['Ride the Zipline','Ride the zipline',182226,'Nov 2026'],['Ride the Mountain Coaster','Ride the mountain coaster',280787,'Nov 2026']];
+const COINPACKS=[['10,000',25],['50,000',85],['250,000',300],['750,000',575],['2,000,000',1000],['5,000,000',1700]],GEMPACKS=[['250',50],['1,250',175],['3,000',350],['7,500',700],['18,000',1500],['50,000',3000]];
+const ROBLOX='https://www.roblox.com/games/14350413280/Ice-Fishing-Simulator';
+const SHOPCATS=[['Furnishings','Seats, coolers, tents, campfires, auto fishing poles and the Fishing Drone. Each has its own buffs, and most add luck to your hole.'],['Reels','Each reel upgrade speeds up how fast you retrieve a hooked fish.'],['Rods','Better rods slow down how fast fish dive and raise your chance of bigger fish.'],['Line','Each line upgrade gives you more tension control, so it snaps less.'],['Lures','Better lures cut the time it takes for a fish to bite.'],['Utility tools','Tools with their own uses, such as the Flashlight for light, the Axe for chopping trees and the Pickaxe for mining gems.'],['Resource bundles','Currently only Firewood bundles.']];
+const ITEMS=[['Pickaxe','Utility tools','125,000 coins','Mines gems inside the Gem Cave. It never breaks.'],['Axe','Utility tools','90,000 coins','Chops trees for campfire wood.'],['Flashlight','Utility tools','Unknown','Gives you light.'],['Firewood','Resource bundles','8,000 coins','A bundle of 7 wood for campfires.'],['Mini Auto Pole','Furnishings','About 175,000 coins','Fishes on its own, about one fish every 30 seconds.'],['Large Auto Pole','Furnishings','More than double the Mini','About one fish every 19–21 seconds.'],['Fishing Drone','Furnishings (gems)','Gems','Fishes for you automatically.'],['Infinite Campfire','Furnishings (gems)','Gems','A campfire that never needs restocking. Adds luck.'],['Auto Sell Cooler','Furnishings (gems)','Gems','Sells every fish the moment it lands in the cooler.'],['Boombox','Furnishings (gems)','Gems','A gem furnishing recommended for late game.'],['Golden Key','Special','750 Robux, or a 1-in-500 catch','Unlocks the Gem Cave for good.'],['Light-Up Reindeer','Holiday furnishing','199 Robux','Decoration only; gives no buffs. Added Dec 2026.']];
+
+const P={};const ORDER=[];
+const add=(id,title,cat,sum,render,extra={})=>{P[id]={id,title,cat,sum,render,...extra};ORDER.push(id)};
+const ibox=(title,pic,rows)=>`<aside class="ibox"><h3>${title}</h3><div class="pic">${pic}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></aside>`;
+const link=(id,txt)=>P[id]?`<a href="#${id}">${txt||P[id].title}</a>`:(txt||id);
+const fid=n=>'fish-'+slug(n);
+const table=(head,rows,stack=true)=>`<div class="scroll"><table class="${stack?'stack':''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const cards=items=>`<div class="grid">${items.map(i=>`<a class="card" href="#${i.id}">${i.pic||''}<b>${i.t}</b><small>${i.s}</small></a>`).join('')}</div>`;
+const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+let LIVE={playing:2001,visits:86872231,favorites:384281,at:null};
+const fmtBig=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+const paintStats=()=>{const s=document.getElementById('live');if(!s)return;
+ s.querySelector('[data-k=playing]').textContent=LIVE.playing.toLocaleString();
+ s.querySelector('[data-k=visits]').textContent=fmtBig(LIVE.visits);
+ s.querySelector('[data-k=favorites]').textContent=fmtBig(LIVE.favorites);
+ const m=document.getElementById('liveNote');
+ m.textContent=LIVE.at?`Live from Roblox · updated ${LIVE.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · refreshes every minute`:'Official figures from Roblox, saved 16 December 2026.';
+ document.getElementById('liveDot').hidden=!LIVE.at};
+const pull=async()=>{if(!STATS_API)return;try{const r=await fetch(STATS_API,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+ if(typeof d.playing!='number')throw 0;LIVE={playing:d.playing,visits:d.visits,favorites:d.favorites,at:new Date()};paintStats()}catch(e){}};
+const GROUP='https://www.roblox.com/groups/3606365/WildGuest-Games',DISCORD='https://discord.com/invite/aGmaCHEJAp',FANDOM='https://ice-fishing-simulator.fandom.com/wiki/Ice_Fishing_Simulator_%F0%9F%90%9F_Wiki';
+const W=70,sm=(k,c)=>ic(k,c,W);
+
+/* ---------- Home ---------- */
+add('home','Main Page','Wiki','The front page of the Ice Fishing Simulator Wiki.',()=>`
+<section class="hero"><canvas id="snow"></canvas>
+ <div><h1>Welcome to the Ice Fishing Simulator Wiki</h1>
+ <p>Your guide to Ice Fishing Simulator, the Roblox game by WildGuest Games. Drill your hole, reel in fish of every rarity, cook your catch, build your spot and chase tournament trophies.</p>
+ <div class="btns"><a class="btn" href="#getting-started">New player guide</a><a class="btn alt" href="${ROBLOX}" target="_blank" rel="noopener">Play on Roblox</a></div></div>
+ <img src="logo.webp" alt="Ice Fishing Simulator logo: icy letters with a pink rod and a sunfish">
+ <div class="ground"></div>
+</section>
+<div class="stats" id="live">
+ <div class="stat"><b data-k="playing"></b><span><i id="liveDot" hidden style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3aa76d;margin-inline-end:6px;vertical-align:1px"></i>Playing now</span></div>
+ <div class="stat"><b data-k="visits"></b><span>Visits</span></div>
+ <div class="stat"><b data-k="favorites"></b><span>Favourites</span></div>
+ <div class="stat"><b>Aug 2023</b><span>Released</span></div>
+</div>
+<p class="meta" style="margin-top:-8px" id="liveNote"></p>
+<h2 style="font-size:26px;margin:10px 0 12px">Browse the wiki</h2>
+${cards([
+ {id:'fishdex',t:'Fishdex',s:'All 89 fish by rarity',pic:pic(FISH[30],70)},
+ {id:'areas',t:'Areas',s:'Ice Lake, trail, obby, Gem Cave',pic:sm('place','#7cc4ee')},
+ {id:'shop',t:"Jimothy's Outdoor Supply",s:'Rods, reels, lures, furnishings',pic:sm('shack','#d93a58')},
+ {id:'ranks',t:'Ranks',s:'24 ranks from Ice Rookie up',pic:sm('rank','#d9a514')},
+ {id:'gem-cave',t:'Gem Cave',s:'Mine gems with a pickaxe',pic:sm('gem','#8a52d6')},
+ {id:'cooking',t:'Cooking',s:'Fillets, grills and boosts',pic:sm('chest','#e8821e')},
+ {id:'variants',t:'Variants',s:'Albino, Gold and Void fish',pic:fishSvg('#d9a514',70)},
+ {id:'badges',t:'Badges',s:'All 12 official badges',pic:sm('rank','#2f80d1')},
+ {id:'strategy',t:'Strategy guide',s:'From first fish to full AFK',pic:sm('rod','#3aa76d')}
+])}
+<div class="two" style="margin-top:22px">
+ <div class="panel"><h2>Codes</h2><ul>${CODES.filter(c=>c[2]).map(c=>`<li><code>${c[0]}</code> · ${c[1]}</li>`).join('')}</ul><p style="margin:10px 0 0;font-size:14px;color:var(--mute)">CHRISTMAS2026 is from the official game page; the rest were last confirmed in August 2025. ${link('codes','How to redeem →')}</p></div>
+ <div class="panel"><h2>Featured fish</h2><div style="display:flex;gap:14px;align-items:center">${pic(FISH.find(f=>f.n=='Greenland Shark'),110)}<div><b>${link(fid('Greenland Shark'))}</b><br>${tag('Red')}<br><small style="color:var(--mute)">${FNOTE['Greenland Shark']}</small></div></div></div>
+ <div class="panel"><h2>What's new</h2><ul><li>Holiday update: the game is in Christmas mode with code CHRISTMAS2026.</li><li>New Light-Up Reindeer furnishing (Dec 2026).</li><li>Zipline, Mountain Coaster and the 100-inch fish badge (Nov 2026).</li></ul><p style="margin:10px 0 0">${link('about','About the game →')}</p></div>
+ <div class="panel"><h2>Join the community</h2><p style="margin:0">Get news and new codes from the ${ext(GROUP,'WildGuest Games Roblox group')} and the ${link('community','official Discord')}. Group members also get a 10% coin boost.</p></div>
+</div>`,{full:true,bare:true});
+
+/* ---------- Basics ---------- */
+add('getting-started','Getting Started','Basics','What to do in your first session.',()=>`
+<p class="lede">You start with your own fishing hole on the Ice Lake, a small cooler and base-level gear (rod, line, reel and lure). The loop is simple: fish until the cooler is full, sell, upgrade, repeat.</p>
+<h2>Your first steps</h2><ol><li>Redeem any working ${link('codes')} for free coins and gems.</li><li>Walk up to your hole and hold <b>E</b> (or tap the button on mobile) to start ${link('fishing')}.</li><li>Fill your ${link('cooler','cooler')}. Fish caught while it's full don't count.</li><li>Pick up the cooler and carry it into ${link('fish-market',"Billy's Fish Market")}. Walk around inside and it sells automatically.</li><li>Walk back to your hole; the cooler puts itself down when you get close.</li><li>Spend coins on upgrades at ${link('shop',"Jimothy's Outdoor Supply")}.</li></ol>
+<h2>The three numbers that matter</h2>${table(['Stat','What it does','How to raise it'],[['Luck %','Raises your chance of rarer fish','Place furnishings at your hole; finish the Fishdex for +50%'],['Coins','Main currency for shop items','Sell fish, quests, challenges, Cave Obby, codes'],['Gems','Premium currency for special items','Quests, mining in the Gem Cave, codes, Robux']])}
+<h2>Early tips</h2><ul><li>Common fish only pay around 200 coins, so early money is slow.</li><li>Play with a friend in the server for +10% coins, and join the ${ext(GROUP,'WildGuest Games group')} for another +10%.</li><li>Do your daily and weekly ${link('quests')} for gems.</li><li>Keep fishing by hand early on: it's the only way to get the ${link('golden-key')} and ${link('timer-chest','timer chests')}, and it counts toward ${link('ranks')}.</li></ul>
+<div class="note">Want the full route from beginner to AFK? Read the ${link('strategy','Strategy guide')}.</div>`);
+add('fishing','Fishing','Basics','How catching fish and the reeling minigame work.',()=>`
+<p class="lede">Every catch is a short reeling minigame. Get the timing right and the fish, its size and its value pop up at the top of your screen.</p>
+<h2>Catching a fish</h2><ol><li>Go to your fishing hole and hold <b>E</b> (press the button on mobile).</li><li>A minigame opens on the left of the screen and your character pulls out a rod.</li><li>When a fish comes up to the hook, <b>hold down</b> to start pulling it up.</li><li>When the fish turns <b style="color:#d93a58">red</b>, let go. It will swim back down.</li><li>When it turns <b style="color:#3aa76d">green</b> again, hold down and keep reeling.</li></ol>
+<div class="note warn">Never hold down while the fish is red. Your line will snap and you'll lose the fish.</div>
+<h2>After the catch</h2><p>A popup at the top of the screen shows which fish you caught, how big it is and what it's worth. The fish goes into your cooler and sells for that price at ${link('fish-market',"Billy's Fish Market")}.</p>
+<h2>How gear helps</h2>${table(['Gear','Effect'],[['Rod','Fish dive more slowly; better chance of bigger fish'],['Reel','Faster retrieval'],['Line','More tension control'],['Lure','Fish bite sooner']],false)}
+<h2>Manual fishing extras</h2><p>Some things only come from fishing by hand: the ${link('golden-key')} (1 in 500), ${link('timer-chest','timer chests')}, and progress toward your ${link('ranks','rank')}.</p>`);
+add('cooler','Coolers','Basics','How coolers store and sell your fish.',()=>`
+<p class="lede">Every fish you catch goes into your cooler. When it's full, you carry it to Billy to get paid.</p>
+<h2>Using your cooler</h2><ul><li>You start with a small cooler.</li><li>Fish caught while the cooler is full are lost and don't count.</li><li>You can pick the cooler up at any time and put it down anywhere.</li><li>It places itself back down when you walk close to your hole.</li></ul>
+<h2>Bigger coolers</h2><p>Upgraded coolers hold 20 fish. Large coolers also add a decent amount of luck, so many players fill their furnishing slots with auto poles and coolers.</p>
+<h2>Auto Sell Cooler</h2><p>Bought with gems, this cooler sells each fish the instant it lands in it. Once you have one, your other coolers are no longer needed. Players warn that buying more than one is a waste of gems.</p>
+<h2>Fishing at someone else's hole</h2><p>If you put your cooler by another player's hole and fish there, the money goes to them, not you, unless they give you <b>Access</b>. With Access, profits are split between you when the cooler is sold (not evenly).</p>`);
+add('currency','Currency','Basics','Coins and gems, and how to earn them.',()=>`
+<p class="lede">The game has two currencies: coins and gems.</p>
+<div class="two"><div class="panel"><div>${sm('coin','#d9a514')}</div><h2>Coins</h2><p style="margin:0 0 8px">The main currency, spent at ${link('shop',"Jimothy's Outdoor Supply")}.</p><ul><li>Selling fish</li><li>Finishing the ${link('cave-obby')}</li><li>${link('quests','Quests and challenges')}</li><li>${link('codes','Codes')}</li><li>${link('timer-chest','Timer chests')}</li></ul></div>
+<div class="panel"><div>${sm('gem','#8a52d6')}</div><h2>Gems</h2><p style="margin:0 0 8px">The premium currency, spent on special items such as the Infinite Campfire, gem lures and extra furnishing slots.</p><ul><li>Daily and weekly ${link('quests')}</li><li>Mining in the ${link('gem-cave')}</li><li>${link('codes','Codes')}</li><li>Buying with Robux</li></ul></div></div>
+<h2>Coin boosts</h2>${table(['Boost','Amount'],[['A friend in your server','+10% coins'],['Member of the WildGuest Games group','+10% coins'],['Both together','+20% coins']],false)}`);
+add('ranks','Ranks','Basics','All 24 ranks and how many fish each needs.',()=>`
+<p class="lede">You rank up by catching fish by hand. Fish caught by auto poles or drones don't count. The rank board in game shows your progress.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Rank</th><th>Fish caught by hand</th></tr></thead><tbody>${RANKS.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r[0]}</b></td><td><div style="display:flex;align-items:center;gap:10px"><span style="min-width:56px">${r[1].toLocaleString()}</span><span style="flex:1;max-width:240px;background:var(--ice);border-radius:999px;height:8px;display:block"><span style="display:block;height:100%;border-radius:999px;background:var(--deep);width:${Math.max(r[1]/23000*100,1)}%"></span></span></div></td></tr>`).join('')}</tbody></table></div>`);
+add('leaderboards','Tournaments & Leaderboards','Basics','Tournaments for the luckiest and longest catches.',()=>`
+<p class="lede">Tournaments are run on the boards next to the shops. Place high to win trophies.</p>
+<h2>Current tournaments</h2>${table(['Tournament','How it works','Resets'],[['Luckiest catch','Catch the rarest fish of the day','Daily'],['Longest fish','Catch the longest fish','Every 2 hours']],false)}
+<p class="meta">From the official game description.</p>
+<h2>Older boards</h2><p>Earlier versions had a 24-hour fish length board (top 3 won trophies) and a daily coins earned board (top player won). These may have been replaced by the tournaments above.</p>`);
+add('quests','Quests & Challenges','Basics','Daily and weekly quests that pay gems and coins.',()=>`
+<p class="lede">Quests are the fastest steady source of gems, and they also pay coins. Challenges pay coins too.</p>
+<h2>Typical quest tasks</h2><ul><li>Climb the ${link('lookout-trail')} to the lookout tower</li><li>Complete the ${link('cave-obby')}</li><li>Catch certain fish</li><li>Collect wood</li><li>Restock campfires</li></ul>
+<h2>Tips</h2><ul><li>Finishing a quest pays about the same as an hour of mining, so do quests as they show up.</li><li>Spend quest gems on extra furnishing slots to fit more auto poles.</li></ul>
+<p class="meta">The full list of quests and rewards hasn't been documented yet.</p>`);
+
+add('about','About the game','Basics','Official overview of Ice Fishing Simulator.',()=>`<div class="body"><div>
+<p class="lede">Ice Fishing Simulator is a Roblox fishing game made by the WildGuest Games group. It came out on 7 August 2023 and is still updated regularly.</p>
+<h2>Main features</h2><ul><li><b>Catch and sell:</b> drill your hole, reel in fish of every rarity, and sell full coolers at the ${link('fish-market','Fish Market')}, where prices change every in-game day.</li><li><b>${link('variants','Variants')}:</b> rare Albino, Gold and Void versions of fish.</li><li><b>${link('cooking','Cooking')}:</b> fillet fish and cook dishes for timed boosts.</li><li><b>Upgrades:</b> rods, reels, lures, bigger coolers and ${link('auto-poles','auto poles')}. Tools and furnishings roll their own buffs.</li><li><b>${link('leaderboards','Tournaments')}:</b> daily luckiest catch and longest fish every 2 hours.</li><li><b>Build your spot:</b> decorate your hole with luck furnishings and paint them with the Color Bar.</li><li><b>Coin boosts:</b> +10% with a friend in your server and +10% for joining the group.</li></ul>
+<div class="note warn">The game's light show has flashing lights.</div>
+<h2>Play</h2><p>${ext(ROBLOX,'Open Ice Fishing Simulator on Roblox')}</p></div>
+${ibox('Ice Fishing Simulator','<img src="logo.webp" alt="" style="width:100%">',[['Developer','WildGuest Games'],['Released','7 Aug 2023'],['Genre','Simulation · Incremental'],['Server size','12 players'],['Visits','86.9M'],['Favourites','384K']])}</div>`);
+add('variants','Variants','Fish','Rare Albino, Gold and Void fish.',()=>`<p class="lede">Any fish can occasionally bite as a rare variant: Albino, Gold or Void.</p>
+<div class="grid">${[['Albino','#e9eef2'],['Gold','#d9a514'],['Void','#3a2a5c']].map(v=>`<div class="card">${fishSvg(v[1],90)}<b>${v[0]}</b><small>Rare variant</small></div>`).join('')}</div>
+<h2>Badge</h2><p>Catching your first variant awards the ${link('badges','Catch your first variant!')} badge. Around 2.4 million players have it.</p>
+<p class="meta">Variant odds and sell bonuses haven't been documented yet.</p>`);
+add('cooking','Cooking','Basics','Fillet fish and cook dishes for timed boosts.',()=>`<p class="lede">You can cook your catch instead of selling it. Dishes give timed boosts.</p>
+<h2>How it works</h2><ol><li>Cut fish into fillets.</li><li>Cook dishes on a grill or a smoker.</li><li>Eat the dish to get a timed boost.</li></ol>
+<h2>Recipes</h2><p>New recipes come in bottles that you can reel in while fishing.</p>
+<p class="meta">From the official game description. Recipes and boost effects haven't been documented yet.</p>`);
+add('badges','Badges','Basics','All 12 official Roblox badges.',()=>`<p class="lede">The game has 12 badges. Player counts are how many people have earned each one.</p>
+${table(['Badge','How to earn','Players','Added'],BADGES.map(b=>[`<b>${b[0]}</b>`,b[1],b[2].toLocaleString(),b[3]]))}
+<p class="meta">From Roblox's official badge list, 16 December 2026.</p>`);
+add('robux-store','Robux store','Shops & items','Coin packs, gem packs and other Robux items.',()=>`<p class="lede">Everything the game sells for Robux. Coins, gems and the Golden Key can also be earned by playing.</p>
+<div class="two"><div>${table(['Coins','Robux'],COINPACKS,false)}</div><div>${table(['Gems','Robux'],GEMPACKS,false)}</div></div>
+<h2>Other items</h2>${table(['Item','Robux','Effect'],[['Golden Key','750','Opens the Gem Cave. You still need a pickaxe to mine gems.'],['Light-Up Reindeer','199','One holiday furnishing. No buffs.'],['+1 Max Furnishings','Not for sale','One extra furnishing slot, up to 40 slots.'],['Color Bar (game pass)','Not for sale','Recolour colour-changeable furnishings.']])}
+<h2>Gifts</h2><p>Every coin pack, gem pack and the Light-Up Reindeer has a gift version at the same price that you can buy for another player.</p>
+<p class="meta">From the game's official Roblox store listings, 16 December 2026.</p>`);
+add('attractions','Zipline & Mountain Coaster','Areas','Rides added in November 2026.',()=>`<p class="lede">The November 2026 update added two rides to the map, each with its own badge.</p>
+<h2>Zipline</h2><p>Ride it once to earn the Ride the Zipline badge.</p><h2>Mountain Coaster</h2><p>Ride it once to earn the Ride the Mountain Coaster badge.</p>
+<p class="meta">Locations haven't been documented yet.</p>`);
+/* ---------- Fish ---------- */
+add('fishdex','Fishdex','Fish','All 89 fish in the Fishdex, grouped by rarity.',()=>`
+<p class="lede">The Fishdex shows which fish you've caught and which you still need, and lets you show off your biggest catch of each kind. Catch them all to earn a trophy that gives +50% luck and the Complete the FishDex badge, which only about 1 in 80 players have.</p>
+<div class="note">There are 89 fish in the current Fishdex. Names, pictures and rarities on this wiki are taken straight from the in-game Fishdex. Two Mythic fish are still undiscovered in the copy we recorded, so they show as silhouettes.</div>
+<h2>Rarities</h2><p>Each Fishdex card is coloured by the fish's rarity, from most common to rarest:</p>
+<div style="display:grid;gap:8px;max-width:620px;margin-bottom:18px">${Object.keys(DEX).map(t=>{const n=DEX[t].split(',').length;return `<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:10px;align-items:center">${tag(t)}<div style="background:var(--ice);border-radius:999px;height:12px"><div style="width:${n/19*100}%;height:100%;border-radius:999px;background:${T[t][0]}"></div></div><b style="text-align:end">${n}</b></div>`}).join('')}</div>
+<h2>All fish</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px" id="rf">${['All',...Object.keys(T)].map(r=>`<button class="rand" data-r="${r}" style="height:36px">${r=='All'?'All':RN(r)}</button>`).join('')}</div>
+<div id="ft"></div>
+<h2>Variant icons</h2><p>Small round icons near the bottom of a Fishdex card show which ${link('variants','variants')} (Albino, Gold, Void) of that fish you have caught.</p>`,{after:()=>{const box=document.getElementById('rf'),ft=document.getElementById('ft');const show=r=>{const list=r=='All'?FISH:FISH.filter(f=>f.t==r);ft.innerHTML=`<div class="fgrid">${list.map(f=>`<a class="fcard" href="#${fid(f.n)}" style="--tc:${T[f.t][0]}">${pic(f,200).replace(/ width="200" style="[^"]*"/,'')}<span>${f.u?'Undiscovered':f.n}<small>#${String(f.i).padStart(2,'0')} · ${RN(f.t)}</small></span></a>`).join('')}</div>`;[...box.children].forEach(b=>b.style.background=b.dataset.r==r?'var(--ice)':'')};show('All');box.onclick=e=>{const r=e.target.dataset.r;if(r)show(r)}}});
+FISH.forEach(f=>add(fid(f.n),f.n,'Fish',`Fishdex #${f.i}, ${RN(f.t)} rarity.`,()=>`
+<div class="body"><div>
+<p class="lede">The ${f.n} is fish #${f.i} in the ${link('fishdex')}, with ${tag(f.t)} rarity.</p>
+<h2>Overview</h2><p>${FNOTE[f.n]||`One of the ${DEX[f.t].split(',').length} ${RN(f.t)} fish${f.t=='Grey'?', the most common rarity':f.t=='Gold'?', the rarest rarity':''}.`}</p>
+<h2>How to catch</h2><p>Any fishing hole can catch any fish. Raising your luck % with furnishings makes rarer fish more likely${['Grey','Green'].includes(f.t)?', though this fish turns up often even without much luck':''}.</p>
+<h2>Same rarity</h2><div class="fgrid">${FISH.filter(x=>x.t==f.t&&x!==f).map(x=>`<a class="fcard" href="#${fid(x.n)}" style="--tc:${T[x.t][0]}"><img src="${x.img}" alt="${x.u?'Undiscovered fish':x.n}" loading="lazy"><span>${x.u?'Undiscovered':x.n}</span></a>`).join('')}</div>
+<p class="meta">Picture and rarity from the in-game Fishdex. Sell value and size range not yet documented.</p>
+</div>${ibox(f.n,pic(f,240),[['Fishdex #',String(f.i).padStart(2,'0')],['Rarity',tag(f.t)],['Value',f.n=='Logperch'?'A few hundred coins':'Not documented']])}</div>`));
+
+/* ---------- Areas ---------- */
+const AREAS=[['ice-lake','Ice Lake','The main hub with everyone\'s fishing holes and both shops.','#7cc4ee','place'],['lookout-trail','Lookout Trail','A mountain hike to a wooden lookout tower and a badge.','#3aa76d','place'],['cave-obby','Cave Obby','A three-stage obstacle course worth 4,000 coins.','#d93a58','place'],['gem-cave','Gem Cave','A locked cave where you mine gems.','#8a52d6','gem']];
+add('areas','Areas','Areas','Every area of the map.',()=>`<p class="lede">The game's main areas, all reached on foot from the Ice Lake.</p>${cards([...AREAS.map(a=>({id:a[0],t:a[1],s:a[2],pic:ic(a[4],a[3])})),{id:'attractions',t:'Zipline & Coaster',s:'Rides added in Nov 2026',pic:ic('place','#e8821e')}])}`);
+add('ice-lake','Ice Lake','Areas','The main hub with fishing holes and shops.',()=>`<div class="body"><div><p class="lede">Every player's fishing hole is on the Ice Lake. It's also home to both shops, the leaderboards, the Cave Obby and the start of the Lookout Trail.</p>
+<h2>What's here</h2><ul><li>Every player's fishing hole</li><li>${link('fish-market',"Billy's Fish Market")} to sell fish</li><li>${link('shop',"Jimothy's Outdoor Supply")} for gear</li><li>The two ${link('leaderboards')}, beside the shops</li><li>The entrance to the ${link('cave-obby')}</li><li>The start of the ${link('lookout-trail')}</li></ul></div>
+${ibox('Ice Lake',ic('place','#7cc4ee'),[['Type','Hub'],['Shops','2'],['Leaderboards','2']])}</div>`);
+add('lookout-trail','Lookout Trail','Areas','A 0.41-mile hike to the lookout tower.',()=>`<div class="body"><div><p class="lede">A 0.41-mile hike up the mountain to a wooden lookout tower. You get a badge when you reach the top.</p>
+<h2>Why go</h2><ul><li>Earn the lookout badge</li><li>Climbing the trail is a common ${link('quests','quest')} task</li></ul>
+<h2>Nearby</h2><p>The ${link('gem-cave')} is to the left of the trail's entrance.</p></div>
+${ibox('Lookout Trail',ic('place','#3aa76d'),[['Length','0.41 miles'],['Reward','Badge']])}</div>`);
+add('cave-obby','Cave Obby','Areas','A three-stage obby that rewards 4,000 coins.',()=>`<div class="body"><div><p class="lede">A three-stage obstacle course. A chest at the end pays 4,000 coins, then sends you back to the entrance so you can run it again.</p>
+<h2>Stages</h2><ol><li><b>Lava:</b> a run of jumps over lava.</li><li><b>Broken bridge:</b> jump across the gaps.</li><li><b>Ice slide:</b> slide down while dodging swinging spiked logs.</li></ol>
+<h2>Farming coins</h2><p>Fast players can finish in about 30 seconds. With the friend and group boosts the payout rises further, so repeating the obby is a popular way to save up for your first ${link('auto-poles','Mini Auto Pole')}.</p>
+<p class="meta">The Strategy guide reports a base reward closer to 3,000 coins; the obby page says 4,000. Help confirm the current amount.</p></div>
+${ibox('Cave Obby',ic('place','#d93a58'),[['Stages','3'],['Reward','4,000 coins'],['Best time','About 30 s']])}</div>`);
+add('gem-cave','Gem Cave','Areas','A locked cave for mining gems.',()=>`<div class="body"><div><p class="lede">A cave to the left of the Lookout Trail where you can mine gems. It's locked until you use a ${link('golden-key')}, and after that it stays open for good.</p>
+<h2>Unlocking it</h2><ol><li>Get a Golden Key: buy one for 750 Robux, or catch one by hand (1 in 500).</li><li>Walk up to the entrance and aim at the yellow <b>Use key</b> text.</li><li>Press the interact button.</li></ol>
+<h2>Mining gems</h2><p>Buy the Pickaxe from ${link('shop',"Jimothy's")} (Utility tools, 125,000 coins), then walk up to a gem crystal and start mining.</p>
+${table(['Time','Gems'],[['Every 3 seconds','1'],['Per hour','1,200'],['Per day','28,800']],false)}
+<ul><li>Only one player can mine a crystal at a time; every crystal gives the same rate.</li><li>Neither the crystals nor the pickaxe ever break, so you can mine while AFK.</li></ul></div>
+${ibox('Gem Cave',ic('gem','#8a52d6'),[['Unlock','Golden Key'],['Tool','Pickaxe'],['Rate','1,200 gems/hour']])}</div>`);
+
+/* ---------- Shops & items ---------- */
+add('shop',"Jimothy's Outdoor Supply",'Shops & items','The gear shop and its seven categories.',()=>`<div class="body"><div><p class="lede">Jimothy sells everything you use to fish. The shop has seven categories.</p>
+${table(['Category','What it sells'],SHOPCATS.map(c=>[`<b>${c[0]}</b>`,c[1]]),false)}
+<h2>How luck rolls work</h2><p>Most items roll their stat when you buy them. A chair listed as 5–10% luck might land anywhere in that range, decimals included. Read more on ${link('furnishings')}.</p>
+<h2>Things to know</h2><ul><li>Bought items can't be sold or gifted.</li><li>You can buy most items as many times as you want and keep the best roll.</li><li>Inventory space seems unlimited, but furnishing slots at your hole are limited.</li></ul>
+<p>See ${link('items')} for known prices.</p></div>
+${ibox("Jimothy's",ic('npc','#d93a58'),[['Location','Ice Lake'],['Categories','7'],['Currencies','Coins & gems']])}</div>`);
+add('fish-market',"Billy's Fish Market",'Shops & items','Where you sell your fish.',()=>`<div class="body"><div><p class="lede">Billy buys your fish. Carry your full cooler inside and walk around; the fish sell automatically.</p>
+<h2>Selling</h2><ul><li>You're paid the price shown when you first caught each fish.</li><li>Market prices change every in-game day.</li><li>Billy hands you a receipt listing what each fish sold for.</li><li>It's right next to ${link('shop',"Jimothy's Outdoor Supply")}.</li></ul></div>
+${ibox("Billy's Fish Market",ic('npc','#2f80d1'),[['Location','Ice Lake'],['Use','Sell fish']])}</div>`);
+add('items','Items','Shops & items','Known items, prices and what they do.',()=>`<p class="lede">Items that have been documented so far. Prices are in coins unless noted.</p>${table(['Item','Category','Price','Effect'],ITEMS.map(i=>[`<b>${i[0]}</b>`,i[1],i[2],i[3]]))}`);
+add('furnishings','Furnishings','Shops & items','Luck items you place at your hole.',()=>`<p class="lede">Furnishings are placed at your fishing hole. Most add luck %, and some fish or sell for you.</p>
+<h2>Examples</h2><ul><li>Seats and chairs (green chairs are a good early luck boost)</li><li>Coolers, including large coolers and the ${link('cooler','Auto Sell Cooler')}</li><li>Tents and trailers</li><li>Campfires and the Infinite Campfire</li><li>${link('auto-poles','Auto fishing poles')} and the Fishing Drone</li><li>Boombox</li></ul>
+<h2>Random luck rolls</h2><p>A furnishing's luck is rolled when you buy it, anywhere inside its listed range. You can't sell or gift items, but you can keep buying the same one until you get a roll you like and put the rest away.</p>
+<h2>Furnishing slots</h2><p>You can only place a limited number of furnishings. You can buy more slots, up to a maximum of 40.</p>
+<h2>Colour</h2><p>Some furnishings can be repainted with the Color Bar.</p>
+<div class="note">Late game, players fill their slots with multiple trailers to maximise luck.</div>`);
+add('auto-poles','Auto Poles','Shops & items','Auto fishing poles and how many to place.',()=>`<p class="lede">Auto poles catch fish for you while you do other things or go AFK. They're the key to the mid and late game.</p>
+${table(['Pole','Price','Speed','Fits (normal)','Fits (packed)'],[['Mini Auto Pole','About 175,000 coins','1 fish / ~30 s','About 15','29–30'],['Large Auto Pole','More than double','1 fish / 19–21 s','About 11','20–22']])}
+<h2>Mini or Large?</h2><p>A full packed layout of Mini poles catches around 58 fish a minute, versus around 63 for Large poles. Since the Large pole costs over twice as much, most players stick with Minis.</p>
+<h2>Packing tip</h2><p>Rotate each pole and place it as close to the last one as you can to fit nearly double the usual number.</p>
+<div class="note">Auto-pole catches don't count toward your ${link('ranks','rank')} or give ${link('golden-key','keys')} and ${link('timer-chest','chests')}.</div>`);
+add('golden-key','Golden Key','Shops & items','The key that opens the Gem Cave.',()=>`<div class="body"><div><p class="lede">The Golden Key unlocks the ${link('gem-cave')} for good.</p><h2>How to get</h2><ul><li>Buy it for 750 Robux in the ${link('robux-store')}, or</li><li>Catch it while fishing by hand: about a 1 in 500 chance.</li></ul><p>Most players get one fairly early just by fishing. Over 2 million players have the \"You caught the Golden Key!\" badge.</p><div class=\"note\">The key only opens the cave. You still need a Pickaxe to mine gems.</div></div>
+${ibox('Golden Key',ic('key','#d9a514'),[['Use','Opens Gem Cave'],['Drop rate','1 in 500'],['Price','750 Robux']])}</div>`);
+add('timer-chest','Timer Chest','Shops & items','An hourly coin chest found while fishing.',()=>`<div class="body"><div><p class="lede">A chest you can catch while fishing by hand. Place it at your hole and open it once an hour for coins.</p><h2>Details</h2><ul><li>Pays roughly 13,000–15,000 coins per opening.</li><li>Can be opened once every hour.</li><li>Uses a furnishing slot but gives no luck, so it's best early in the game.</li></ul></div>
+${ibox('Timer Chest',ic('chest','#e8821e'),[['Reward','~13k–15k coins'],['Cooldown','1 hour']])}</div>`);
+
+/* ---------- Guides ---------- */
+add('strategy','Strategy guide','Guides','A community route from beginner to AFK end game.',()=>`<p class="lede">A community-written route through the game, from your first cooler to fully automatic fishing and selling.</p>
+<h2>1 · Start strong</h2><ul><li>Redeem every working ${link('codes','code')}. Spend gems on an Infinite Campfire and extra furnishing slots; spend coins carefully on luck.</li><li>Play with a friend and join the group for +20% coins.</li></ul>
+<h2>2 · Fish and fill the Fishdex</h2><ul><li>Fish by hand, finish your daily and weekly quests and fill out the Fishdex.</li><li>Ask a strong player for Access to their hole to share profits; their better gear catches pricier fish.</li><li>Campfires and green chairs help early but quickly become outdated.</li><li>You'll pick up a ${link('golden-key')} and ${link('timer-chest','timer chests')} along the way. Buy a bigger cooler.</li></ul>
+<h2>3 · Farm the Cave Obby</h2><p>Run the ${link('cave-obby')} over and over (about 30 seconds each) until you can buy a Mini ${link('auto-poles','Auto Pole')}. Then keep buying them.</p>
+<h2>4 · Go AFK</h2><ul><li>With 3–5 auto poles, swap your other furnishings for large coolers.</li><li>Use quest gems for more furnishing slots and pack in up to 29–30 Mini poles.</li></ul>
+<h2>5 · Mine and auto-sell</h2><ul><li>Open the ${link('gem-cave')} and mine while AFK.</li><li>Buy one Auto Sell Cooler first. After that the whole game runs on its own.</li></ul>
+<h2>6 · End game</h2><ul><li>Buy everything left in the shop; multiple trailers maximise luck.</li><li>For gems, get the Drone and Boombox; gem lures are worth it only for completion.</li><li>Then level up and chase ${link('leaderboards','tournament trophies')}.</li></ul>`);
+add('codes','Codes','Guides','Redeem codes for free coins and gems.',()=>`<p class="lede">Codes give free coins and gems. New ones usually come out around holidays.</p>
+<div class="note warn">CHRISTMAS2026 is listed on the official game page. The others were last confirmed in August 2025 and may have expired.</div>
+<h2>How to redeem</h2><ol><li>Press the <b>Codes</b> button on the left side of the screen.</li><li>Type the code into the box.</li><li>Press redeem. You'll get the reward if the code is still active.</li></ol>
+<h2>Codes</h2>${table(['Code','Reward','Status','Source',''],CODES.map(c=>[`<code>${c[0]}</code>`,c[1],c[2]?'<b style="color:#3aa76d">Working</b>':'<span style="color:var(--mute)">Not working</span>',c[3],c[2]?`<button class="copy" data-c="${c[0]}">Copy</button>`:'']))}
+<h2>Finding new codes</h2><p>Join the ${ext(GROUP,'WildGuest Games Roblox group')} or the ${link('community','Discord')} for new codes, news and updates.</p>`,{after:()=>{document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copied'}catch{b.textContent='Select & copy'}})}});
+add('faq','FAQ','Guides','Answers to common questions.',()=>{const q=[['How do I auto-fish?',`Buy ${link('auto-poles','auto poles')} or the Fishing Drone from the Furnishings section of ${link('shop',"Jimothy's")}.`],['What does the Golden Key do?',`It unlocks the ${link('gem-cave')} to the left of the Lookout Trail. You can catch one while fishing by hand (1 in 500) or buy one.`],['How do I mine gems?','Buy the Pickaxe for 125,000 coins in the Utility tools section, then mine the crystals in the Gem Cave.'],['How do I get wood for a campfire?','Chop trees with the Axe (90,000 coins, Utility tools), or buy a Firewood bundle of 7 wood for 8,000 coins.'],['How do I get the timer chest?',`Catch it while fishing by hand, like the key. It pays about 15,000 coins and can be opened every hour. See ${link('timer-chest')}.`],['Why did my line snap?',`You held down while the fish was red. See ${link('fishing')}.`],['Why are my fish missing?','Your cooler was full. Fish caught with a full cooler are lost.']];return `<p class="lede">Quick answers to common questions.</p>${q.map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('')}`});
+
+/* ---------- Community ---------- */
+add('community','Community','Community','Discord, the Roblox group and the developer.',()=>`<p class="lede">Ice Fishing Simulator is made by <b>WildGuest</b> (WildGuest Games).</p>
+<h2>Roblox group</h2><p>The ${ext(GROUP,'WildGuest Games group')} posts new codes, news and updates. Members get +10% coins in game.</p>
+<h2>Discord</h2><p>The ${ext(DISCORD,'official Discord server')} has announcements, a general chat, and channels for suggestions and bug reports.</p>`);
+add('contributing','Editing guide','Community','How to help keep this wiki accurate.',()=>`<p class="lede">Help keep this wiki accurate.</p><h2>What we need</h2><ul><li>Sell values and size ranges for each fish</li><li>Full price lists for rods, reels, lines, lures and furnishings</li><li>The list of quests and their rewards</li><li>Current working codes</li><li>Cooking recipes and boosts</li><li>Variant odds and values</li><li>Where the Zipline and Mountain Coaster are</li></ul><h2>Rules</h2><ul><li>Only add what you've confirmed in game.</li><li>Use in-game names exactly.</li><li>No exploits, scripts or third-party tools.</li></ul>`);
+add('sources','Sources & credits','Community','Where this wiki\'s information comes from.',()=>`<p class="lede">This wiki uses two sources.</p><h2>Official Roblox data</h2><p>The game description, visit and favourite counts, badges, game pass and Robux store items come straight from ${ext(ROBLOX,"the game's Roblox page")} and Roblox's public listings, checked on 16 December 2026.</p><h2>In-game Fishdex</h2><p>All 89 fish names, pictures and rarities come from a recording of the in-game Fishdex (December 2026).</p><h2>Fandom wiki</h2><p>Gameplay details are adapted from the community ${ext(FANDOM,'Ice Fishing Simulator Fandom wiki')}, available under CC BY-SA.</p><p>Fandom pages used: Areas, Billy's Fish Market, Cave Obby, Codes, Currency, Discord, Fishdex, Fishing, FAQ, Gem Cave, Greenland Shark, Jimothy's Outdoor Supply, Leaderboards, Logperch, Ranks and Strategy.</p><p>This is a fan site and is not affiliated with Roblox Corporation or WildGuest Games.</p>`);
+
+/* ---------- Nav ---------- */
+const NAV=[['Wiki',['home','about']],['Basics',['getting-started','fishing','cooler','cooking','currency','ranks','leaderboards','quests','badges']],['Fish',['fishdex','variants']],['Areas',['areas','ice-lake','lookout-trail','cave-obby','gem-cave','attractions']],['Shops & items',['shop','fish-market','items','furnishings','auto-poles','golden-key','timer-chest','robux-store']],['Guides',['strategy','codes','faq']],['Community',['community','contributing','sources']]];
+const side=document.getElementById('side');
+side.innerHTML=NAV.map(([h,ids])=>`<h3>${h}</h3>${ids.map(id=>`<a href="#${id}" data-id="${id}">${P[id].title}</a>`).join('')}`).join('');
+const parentOf=id=>id.startsWith('fish-')&&id!='fish-market'?'fishdex':id;
+
+/* ---------- Snow ---------- */
+let snowRAF;
+const snow=()=>{cancelAnimationFrame(snowRAF);const c=document.getElementById('snow');if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const x=c.getContext('2d');const fl=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0006+Math.random()*.0012,w:Math.random()*6}));
+ const step=t=>{if(!c.isConnected)return;const w=c.width=c.clientWidth,h=c.height=c.clientHeight;x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.9)';x.shadowColor='rgba(124,196,238,.8)';x.shadowBlur=4;for(const f of fl){f.y+=f.s;if(f.y>1.05){f.y=-.05;f.x=Math.random()}x.beginPath();x.arc(f.x*w+Math.sin(t/1400+f.w)*8,f.y*h,f.r,0,7);x.fill()}snowRAF=requestAnimationFrame(step)};snowRAF=requestAnimationFrame(step)};
+
+/* ---------- Router ---------- */
+const main=document.getElementById('main');
+const render=()=>{
+ const id=(location.hash.slice(1)||'home');const p=P[id];
+ closeMenu();
+ if(!p){main.innerHTML=`<article><h1>Page not found</h1><p class="lede">There's no page called “${id.replace(/[<>&"']/g,'')}” yet.</p><p>${link('home','Back to the Main Page')}</p></article>`;return}
+ document.title=(id=='home'?'':p.title+' · ')+'Ice Fishing Simulator Wiki';
+ const par=parentOf(id);
+ side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id==par));
+ if(p.bare){main.innerHTML=p.render();paintStats();snow();window.scrollTo(0,0);return}
+ let html=p.render();
+ const heads=[...html.matchAll(/<h2>(.*?)<\/h2>/g)].map(m=>m[1]);
+ let k=0;html=html.replace(/<h2>(.*?)<\/h2>/g,(m,t)=>`<h2 id="s-${slug(t)}-${k++}">${t}</h2>`);
+ const toc=heads.length>=3?`<nav class="toc"><b>Contents</b><ol>${heads.map((h,i)=>`<li><a href="#${id}" data-go="s-${slug(h)}-${i}">${h.replace(/<[^>]+>/g,'')}</a></li>`).join('')}</ol></nav>`:'';
+ const crumbs=par!=id?`<a href="#home">Home</a> › ${link(par)} › ${p.title}`:`<a href="#home">Home</a> › ${p.cat}`;
+ let prev='',next='';
+ if(par!=id){const sib=FISH.map(f=>fid(f.n)),j=sib.indexOf(id);prev=sib[j-1];next=sib[j+1]}
+ main.innerHTML=`<article><div class="crumbs">${crumbs}</div><h1>${p.title}</h1>${toc}${html}
+ ${prev||next?`<div class="foot-nav">${prev?`<a href="#${prev}">← ${P[prev].title}</a>`:'<span></span>'}${next?`<a href="#${next}">${P[next].title} →</a>`:''}</div>`:''}
+ <p class="meta">Category: ${p.cat} · Info adapted from the community Fandom wiki</p></article>`;
+ main.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth'})});
+ p.after&&p.after();
+ window.scrollTo(0,0);
+};
+addEventListener('hashchange',render);
+
+/* ---------- Search ---------- */
+const q=document.getElementById('q'),res=document.getElementById('res');let sel=-1,hits=[];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const doSearch=()=>{const v=q.value.trim().toLowerCase();if(!v){res.classList.remove('on');return}
+ hits=ORDER.map(id=>P[id]).map(p=>({p,s:p.title.toLowerCase().startsWith(v)?3:p.title.toLowerCase().includes(v)?2:p.sum.toLowerCase().includes(v)?1:0})).filter(h=>h.s).sort((a,b)=>b.s-a.s).slice(0,8).map(h=>h.p);
+ sel=hits.length?0:-1;
+ res.innerHTML=hits.length?hits.map((p,i)=>`<a href="#${p.id}" class="${i==sel?'sel':''}"><b>${esc(p.title)}</b><small>${esc(p.cat)} · ${esc(p.sum)}</small></a>`).join(''):`<div style="padding:12px;color:var(--mute)">No pages match “${esc(q.value)}”.</div>`;
+ res.classList.add('on')};
+q.addEventListener('input',doSearch);
+q.addEventListener('keydown',e=>{if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key=='ArrowDown'?1:-1)+hits.length)%hits.length;[...res.querySelectorAll('a')].forEach((a,i)=>a.classList.toggle('sel',i==sel))}else if(e.key=='Enter'&&hits[sel]){location.hash=hits[sel].id;q.value='';res.classList.remove('on');q.blur()}else if(e.key=='Escape'){res.classList.remove('on')}});
+res.addEventListener('click',()=>{q.value='';res.classList.remove('on')});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key=='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+
+/* ---------- Menu ---------- */
+const shade=document.getElementById('shade');
+function closeMenu(){side.classList.remove('open');shade.classList.remove('open')}
+document.getElementById('menuBtn').onclick=()=>{side.classList.add('open');shade.classList.add('open')};
+shade.onclick=closeMenu;
+document.getElementById('rand').onclick=()=>{const o=ORDER.filter(x=>x!='home');location.hash=o[Math.floor(Math.random()*o.length)]};
+
+render();pull();setInterval(pull,60000);
+}
+</script>
+</body>
+</html>
