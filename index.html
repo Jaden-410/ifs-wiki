@@ -151,7 +151,7 @@ footer div{max-width:1320px;margin:auto;padding:22px 16px;font-size:14px;color:v
 /* ===== Live stats setup =====
    Paste your Cloudflare Worker address between the quotes (see README.md).
    Leave it empty to show the saved numbers only. */
-const STATS_API='ifs-stats.jadenfortindiscord.workers.dev';
+const STATS_API='https://ifs-stats.jadenfortindiscord.workers.dev';
 {
 const T={Grey:['#8a99a8','Common'],Green:['#3aa76d','Uncommon'],Blue:['#2f80d1','Rare'],Purple:['#8a52d6','Epic'],Orange:['#e8821e','Legendary'],Red:['#d93a58','Exotic'],Gold:['#d9a514','Mythic']};
 const tag=t=>`<span class="tag" style="background:${T[t][0]}">${T[t][1]}</span>`;const RN=t=>T[t][1];
