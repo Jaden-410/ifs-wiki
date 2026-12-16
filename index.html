@@ -40,6 +40,17 @@ button,input{font:inherit;color:inherit}
 .results small{display:block;color:var(--mute)}
 .rand{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;white-space:nowrap}
 @media(max-width:900px){.menu-btn{display:grid;place-items:center}.brand span{display:none}.rand{display:none}}
+.news{background:linear-gradient(90deg,#a91f3c,#d93a58 50%,#a91f3c);color:#fff;border-bottom:1px solid #0f2a3d22}
+.news-in{max-width:1320px;margin:auto;display:flex;align-items:center;gap:14px;padding:0 16px;height:40px}
+.news-label{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#a91f3c;font-family:Fredoka;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:3px 12px;border-radius:999px;box-shadow:0 2px 8px #0003}
+.news-view{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.news-track{display:flex;width:max-content;animation:ticker 40s linear infinite}
+.news-view:hover .news-track{animation-play-state:paused}
+.news-group{display:flex;flex:none}
+.news-item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding-inline:28px;font-size:15px;font-weight:600}
+.news-item b{font-family:Fredoka;font-weight:600;font-size:16px;letter-spacing:.02em}
+.news-item::after{content:"❄";margin-inline-start:56px;opacity:.75}
+@keyframes ticker{to{transform:translateX(-50%)}}
 </style>
 <header class="top">
   <div class="top-in">
@@ -53,6 +64,17 @@ button,input{font:inherit;color:inherit}
     <button class="rand" id="rand">Random page</button>
   </div>
 </header>
+<div class="news" role="region" aria-label="News">
+  <div class="news-in">
+    <span class="news-label"><svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M2.2 5.5l15.6 9M2.2 14.5l15.6-9M7 2.5l3 2.5 3-2.5M7 17.5l3-2.5 3 2.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>News</span>
+    <div class="news-view">
+      <div class="news-track">
+        <div class="news-group"><span class="news-item"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span><span class="news-item" aria-hidden="true"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span><span class="news-item" aria-hidden="true"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span></div>
+        <div class="news-group" aria-hidden="true"><span class="news-item"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span><span class="news-item"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span><span class="news-item"><b>Merry Christmas</b> — From the Ice Fishing Simulator Team!</span></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <style>
 .wrap{max-width:1320px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px}
@@ -117,6 +139,7 @@ td{padding:10px 12px;border-top:1px solid var(--line)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:800;background:var(--acc);color:#fff}
 .btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
 .btn:hover{text-decoration:none;filter:brightness(1.05)}
+.btn.discord{background:#5865f2;color:#fff}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ground{position:absolute;left:0;right:0;bottom:0;height:22px;background:radial-gradient(ellipse at 20% 100%,#fff 60%,transparent 61%),radial-gradient(ellipse at 70% 100%,#fff 55%,transparent 56%);opacity:.9}
 :root[data-theme=dark] .ground{opacity:.08}
@@ -210,7 +233,7 @@ add('home','Main Page','Wiki','The front page of the Ice Fishing Simulator Wiki.
 <section class="hero"><canvas id="snow"></canvas>
  <div><h1>Welcome to the Ice Fishing Simulator Wiki</h1>
  <p>Your guide to Ice Fishing Simulator, the Roblox game by WildGuest Games. Drill your hole, reel in fish of every rarity, cook your catch, build your spot and chase tournament trophies.</p>
- <div class="btns"><a class="btn" href="#getting-started">New player guide</a><a class="btn alt" href="${ROBLOX}" target="_blank" rel="noopener">Play on Roblox</a></div></div>
+ <div class="btns"><a class="btn" href="#getting-started">New player guide</a><a class="btn alt" href="${ROBLOX}" target="_blank" rel="noopener">Play on Roblox</a><a class="btn discord" href="${DISCORD}" target="_blank" rel="noopener"><svg width="20" height="16" viewBox="0 0 24 18" aria-hidden="true" style="margin-inline-end:8px"><path fill="currentColor" d="M20.3 1.5A19.8 19.8 0 0 0 15.4 0l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 0a19.7 19.7 0 0 0-4.9 1.5C.6 6.1-.3 10.6.1 15a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.1-.8-9.5-3.6-13.5ZM8 12.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 7.5 8 7.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Join Discord</a></div></div>
  <img src="logo.webp" alt="Ice Fishing Simulator logo: icy letters with a pink rod and a sunfish">
  <div class="ground"></div>
 </section>
